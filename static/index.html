@@ -77,7 +77,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-heading font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-500 to-purple-500 bg-clip-text text-transparent">GrandVista AI</span>
-            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Prototype API</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Historical prototype</span>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400 font-medium" data-i18n="tagline">Hotel Revenue &amp; Cancellation Intelligence</p>
         </div>
@@ -304,16 +304,19 @@
         <!-- Right Column: Results & AI Recommendations (5 cols) -->
         <div class="lg:col-span-5 space-y-6">
 
+          <p id="prediction-message" role="status" class="text-sm text-slate-500">Run a prediction to see results. Historical data only; not validated for operational decisions.</p>
           <!-- Result Card -->
-          <div class="p-6 rounded-2xl bg-white dark:bg-surface-cardDark border border-surface-borderLight dark:border-surface-borderDark shadow-xl relative overflow-hidden">
+          <div id="prediction-results" class="hidden p-6 rounded-2xl bg-white dark:bg-surface-cardDark border border-surface-borderLight dark:border-surface-borderDark shadow-xl relative overflow-hidden">
             <div class="absolute -top-24 -right-24 w-48 h-48 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="flex items-center justify-between pb-4 border-b border-surface-borderLight dark:border-surface-borderDark">
               <div>
                 <h3 class="font-heading font-bold text-base" data-i18n="lbl_prediction_results">Prediction Outcome</h3>
-                <p class="text-xs text-slate-400" >Awaiting live model prediction</p>
+                <p class="text-xs text-slate-400" data-i18n="lbl_threshold_note">Classification uses the configured threshold</p>
               </div>
-              <span id="res-badge-status" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Not evaluated</span>
+              <span id="res-badge-status" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                —
+              </span>
             </div>
 
             <!-- Gauge & Probability -->
@@ -334,7 +337,7 @@
               <div class="mt-3">
                 <span id="res-risk-level" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span >AWAITING PREDICTION</span>
+                  <span>—</span>
                 </span>
               </div>
             </div>
@@ -356,19 +359,18 @@
                   <span data-i18n="lbl_projected_rev">Projected Stay Value</span>
                 </div>
                 <div id="res-revenue" class="font-heading font-extrabold text-xl text-emerald-600 dark:text-emerald-400">—</div>
-                <div id="res-nights-label" class="text-[10px] text-slate-400">No prediction yet</div>
+                <div id="res-nights-label" class="text-[10px] text-slate-400">—</div>
               </div>
             </div>
           </div>
 
           <!-- Strategy & AI Guidance Card -->
-          <div class="p-6 rounded-2xl bg-white dark:bg-surface-cardDark border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
+          <div id="prediction-guidance" class="hidden p-6 rounded-2xl bg-white dark:bg-surface-cardDark border border-surface-borderLight dark:border-surface-borderDark shadow-sm space-y-3">
             <div class="flex items-center gap-2">
               <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
               <h4 class="font-heading font-bold text-sm tracking-wide" data-i18n="sec_ai_recommendations">Revenue Management Guidance</h4>
             </div>
             <ul id="res-recommendations" class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
-              <li>Run a model prediction to display recommendations.</li>
             </ul>
           </div>
 
@@ -565,9 +567,9 @@
             <i data-lucide="award" class="w-3.5 h-3.5"></i>
             <span>Machine Learning Governance Report</span>
           </div>
-          <h2 class="font-heading font-extrabold text-2xl tracking-tight" data-i18n="gov_title">Time-Aware Model Validation &amp; Production Metrics</h2>
+          <h2 class="font-heading font-extrabold text-2xl tracking-tight" data-i18n="gov_title">Historical Model Evaluation</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="gov_desc">
-            To prevent data leakage, model candidates were trained chronologically on 2015&ndash;2016 data, hyperparameter-tuned on 2017 bookings to maximize F1 score, and evaluated on an out-of-time 2018 holdout split.
+            Reported metrics use 2018 diagnostic data inspected during development, so they are not an independent final test. Local model artifacts and results have not been reproduced in this environment.
           </p>
         </div>
 
@@ -576,7 +578,7 @@
           <div class="p-5 rounded-2xl bg-slate-50 dark:bg-surface-dark border border-surface-borderLight dark:border-surface-borderDark">
             <div class="text-xs font-semibold text-slate-400 mb-1">Classifier Accuracy</div>
             <div class="font-heading font-extrabold text-2xl text-emerald-500">86.12%</div>
-            <div class="text-[11px] text-slate-400 mt-1">Diagnostic holdout test</div>
+            <div class="text-[11px] text-slate-400 mt-1">Reported 2018 diagnostic split</div>
           </div>
           <div class="p-5 rounded-2xl bg-slate-50 dark:bg-surface-dark border border-surface-borderLight dark:border-surface-borderDark">
             <div class="text-xs font-semibold text-slate-400 mb-1">F1 Score (Balanced)</div>
@@ -672,7 +674,7 @@
         lbl_quoted_price: "Quoted ADR Rate ($/night)",
         btn_run_prediction: "Run AI Intelligence Prediction",
         lbl_prediction_results: "Prediction Outcome",
-        lbl_threshold_note: "Evaluated at optimal F1 threshold (0.45)",
+        lbl_threshold_note: "Classification uses the configured threshold",
         lbl_cancel_prob: "Cancel Probability",
         risk_low: "LOW CANCELLATION RISK",
         risk_medium: "MODERATE CANCELLATION RISK",
@@ -702,8 +704,8 @@
         chart_years_title: "Annual Cancellation Trend (2015 – 2018)",
         chart_lead_title: "Cancellation Risk vs. Booking Lead Time",
         chart_rooms_title: "Average Daily Rate (ADR) Across Room Types",
-        gov_title: "Time-Aware Model Validation & Production Metrics",
-        gov_desc: "To prevent data leakage, model candidates were trained chronologically on 2015–2016 data, hyperparameter-tuned on 2017 bookings to maximize F1 score, and evaluated on an out-of-time 2018 holdout split.",
+        gov_title: "Historical Model Evaluation",
+        gov_desc: "Reported metrics use 2018 diagnostic data inspected during development, not an independent final test. Local model artifacts and results have not been reproduced in this environment.",
         gov_pipeline_title: "Feature Engineering & Preprocessing Highlights"
       },
       ar: {
@@ -736,7 +738,7 @@
         lbl_quoted_price: "السعر المعروض للغرفة ($)",
         btn_run_prediction: "تحليل وتوقع الحجز عبر الذكاء الاصطناعي",
         lbl_prediction_results: "نتيجة التوقع",
-        lbl_threshold_note: "تم التقييم عند عتبة التحقق المثلى (0.45)",
+        lbl_threshold_note: "يستخدم التصنيف العتبة المضبوطة للنموذج",
         lbl_cancel_prob: "احتمالية الإلغاء",
         risk_low: "مستوى خطورة منخفض",
         risk_medium: "مستوى خطورة متوسط",
@@ -766,8 +768,8 @@
         chart_years_title: "المسار الزمني للإلغاء عبر السنوات (2015 – 2018)",
         chart_lead_title: "علاقة مهلة الحجز باحتمالية الإلغاء",
         chart_rooms_title: "متوسط السعر اليومي عبر فئات الغرف",
-        gov_title: "حوكمة النموذج والتحقق الزمني للإنتاج",
-        gov_desc: "لتجنب تسريب البيانات (Data Leakage)، تم تدريب النماذج زمنياً على بيانات 2015–2016 وضبط العتبات على 2017 وتقييمها على عينة 2018 غير المشاهدة.",
+        gov_title: "تقييم تاريخي للنموذج",
+        gov_desc: "الأرقام المعلنة لعينة 2018 التشخيصية التي فُحصت أثناء التطوير، وليست اختبارًا نهائيًا مستقلًا. لم تُعد تجربة ملفات النماذج في هذه البيئة.",
         gov_pipeline_title: "أبرز ملامح هندسة الميزات والمعالجة"
       }
     };
@@ -907,6 +909,9 @@
         if (!res.ok) throw new Error(await res.text());
         const data = await res.json();
 
+        document.getElementById('prediction-message').textContent = 'Historical-data estimate; review before use.';
+        document.getElementById('prediction-results').classList.remove('hidden');
+        document.getElementById('prediction-guidance').classList.remove('hidden');
         // Update UI
         const prob = data.cancellation_probability;
         const probPct = (prob * 100).toFixed(1) + '%';
@@ -939,7 +944,7 @@
         } else {
           circle.className = 'text-emerald-500 radial-meter';
           badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
-          badge.innerText = currentLang === 'ar' ? 'غير ملغي (مؤكد)' : 'Not Canceled';
+          badge.innerText = currentLang === 'ar' ? 'غير ملغي متوقع' : 'Not Canceled';
           riskLevel.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
           riskLevel.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${I18N[currentLang].risk_low}</span>`;
         }
@@ -950,16 +955,22 @@
         data.recommendations.forEach(rec => {
           const li = document.createElement('li');
           li.className = 'flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-surface-dark border border-surface-borderLight dark:border-surface-borderDark';
-          li.innerHTML = `<span>💡</span><span>${rec}</span>`;
+          li.textContent = rec;
           recList.appendChild(li);
         });
 
       } catch (err) {
-        alert('Prediction error: ' + err.message);
+        document.getElementById('prediction-results').classList.add('hidden');
+        document.getElementById('prediction-guidance').classList.add('hidden');
+        document.getElementById('prediction-message').textContent = 'Prediction unavailable. Check that both models are loaded and try again.';
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-75');
       }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
     }
 
     // Batch CSV Upload
@@ -981,8 +992,10 @@
       const formData = new FormData();
       formData.append('file', file);
 
-      dropZone.innerHTML = `<div class="p-4 text-xs font-semibold text-brand-500 flex items-center justify-center gap-2"><i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Analyzing ${file.name}...</div>`;
-      lucide.createIcons();
+      dropZone.textContent = `Analyzing ${file.name}...`;
+      document.getElementById('batch-results-container').classList.add('hidden');
+      currentBatchCSVBase64 = null;
+      let succeeded = false;
 
       try {
         const res = await fetch('/api/predict-batch', { method: 'POST', body: formData });
@@ -1001,17 +1014,12 @@
         // Render Table
         renderBatchTable(batchResultsData);
         document.getElementById('batch-results-container').classList.remove('hidden');
+        succeeded = true;
 
       } catch (err) {
         alert('Batch processing error: ' + err.message);
       } finally {
-        dropZone.innerHTML = `
-          <div class="space-y-2">
-            <i data-lucide="file-check" class="w-8 h-8 mx-auto text-emerald-500"></i>
-            <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Analysis complete for ${file.name}</div>
-            <div class="text-[11px] text-slate-400">Click to upload another file</div>
-          </div>`;
-        lucide.createIcons();
+        dropZone.textContent = succeeded ? `Analysis complete for ${file.name}. Click to upload another file.` : `Analysis failed for ${file.name}. Click to try again.`;
       }
     }
 
@@ -1027,15 +1035,15 @@
         else if (r.cancellation_risk === 'Medium') riskColor = 'text-amber-500';
 
         tr.innerHTML = `
-          <td class="p-3.5">${r.lead_time} days</td>
-          <td class="p-3.5 font-sans">${r.market_segment_type}</td>
-          <td class="p-3.5 font-sans">${r.room_type_reserved}</td>
-          <td class="p-3.5 font-bold">$${r.avg_price_per_room}</td>
-          <td class="p-3.5 font-bold text-brand-500">$${r.predicted_adr}</td>
-          <td class="p-3.5">${r.cancellation_probability}%</td>
-          <td class="p-3.5 font-bold ${riskColor}">${r.cancellation_risk}</td>
-          <td class="p-3.5 font-sans">${r.predicted_status}</td>
-          <td class="p-3.5 font-bold text-emerald-600 dark:text-emerald-400">$${r.projected_total_revenue}</td>
+          <td class="p-3.5">${escapeHtml(r.lead_time)} days</td>
+          <td class="p-3.5 font-sans">${escapeHtml(r.market_segment_type)}</td>
+          <td class="p-3.5 font-sans">${escapeHtml(r.room_type_reserved)}</td>
+          <td class="p-3.5 font-bold">$${escapeHtml(r.avg_price_per_room)}</td>
+          <td class="p-3.5 font-bold text-brand-500">$${escapeHtml(r.predicted_adr)}</td>
+          <td class="p-3.5">${escapeHtml(r.cancellation_probability)}%</td>
+          <td class="p-3.5 font-bold ${riskColor}">${escapeHtml(r.cancellation_risk)}</td>
+          <td class="p-3.5 font-sans">${escapeHtml(r.predicted_status)}</td>
+          <td class="p-3.5 font-bold text-emerald-600 dark:text-emerald-400">$${escapeHtml(r.projected_total_revenue)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1158,9 +1166,8 @@
 
     // Init Lucide
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      // Run initial prediction for default values
-      predictSingleBooking();
+      if (window.lucide) lucide.createIcons();
+      // Wait for the user to request a prediction.
     });
   </script>
 </body>

@@ -1,0 +1,13 @@
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+const html = fs.readFileSync('static/index.html', 'utf8');
+const helper = html.slice(html.indexOf('    function escapeHtml(value)'), html.indexOf('    // Batch CSV Upload'));
+const render = html.slice(html.indexOf('    function renderBatchTable(rows)'), html.indexOf('    function filterBatchTable(filter)'));
+const body = {innerHTML: '', rows: [], appendChild(row) { this.rows.push(row); }};
+const context = {document: {getElementById: () => body, createElement: () => ({})}};
+vm.runInNewContext(helper + render + `\nrenderBatchTable([{market_segment_type: '<img src=x onerror=alert(1)>', room_type_reserved: "<script>alert('x')</script>", cancellation_risk:'Low'}]);`, context);
+assert(!body.rows[0].innerHTML.includes('<img'));
+assert(!body.rows[0].innerHTML.includes('<script>'));
+assert(body.rows[0].innerHTML.includes('&lt;img'));
+console.log('Batch table escapes untrusted text.');

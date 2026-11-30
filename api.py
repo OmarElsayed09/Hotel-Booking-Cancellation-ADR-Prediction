@@ -1,6 +1,7 @@
 import io
 import json
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -23,7 +24,7 @@ from src.prediction import (
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-MODELS_DIR = BASE_DIR / "models"
+MODELS_DIR = Path(os.getenv("HOTEL_MODELS_DIR", str(BASE_DIR / "models")))
 DATA_DIR = BASE_DIR / "data"
 STATIC_DIR = BASE_DIR / "static"
 
@@ -66,8 +67,8 @@ async def lifespan(app: FastAPI):
 
     if cls_path.exists() and reg_path.exists():
         logger.info("Deserializing classification and regression pipelines...")
-        app_state["classifier"] = joblib.load(cls_path)
-        app_state["regressor"] = joblib.load(reg_path)
+        app_state["classifier"] = joblib.load(cls_path, mmap_mode="r")
+        app_state["regressor"] = joblib.load(reg_path, mmap_mode="r")
         logger.info("Models loaded successfully and ready for inference.")
     else:
         logger.warning(
@@ -80,17 +81,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="GrandVista AI - Hotel Revenue & Reservation Intelligence API",
-    description="Production-grade API for hotel booking cancellation probability and ADR pricing estimation.",
+    description="Historical-data prototype for hotel booking cancellation and ADR estimation.",
     version="2.0.0",
     lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
@@ -284,10 +285,10 @@ def generate_recommendations(
     recs = []
     if prob >= 0.70:
         recs.append(
-            "⚠️ High Cancellation Risk: Enforce a non-refundable deposit or a 48-hour prepayment window."
+            "⚠️ High estimated cancellation risk: review the booking and current hotel policy."
         )
         recs.append(
-            "💡 Revenue Protection: Allow controlled overbooking allocation for this room inventory."
+            "💡 Predictions are historical-data estimates; validate locally before making operational decisions."
         )
     elif prob >= 0.35:
         recs.append(
@@ -295,7 +296,7 @@ def generate_recommendations(
         )
     else:
         recs.append(
-            "✅ High Certainty Guest: Ideal candidate for room upgrades or complimentary dining vouchers."
+            "✅ Lower estimated cancellation risk; this does not guarantee a completed stay."
         )
 
     if predicted_adr > quoted_price * 1.15:
@@ -304,7 +305,7 @@ def generate_recommendations(
         )
     elif predicted_adr < quoted_price * 0.85:
         recs.append(
-            f"📉 Price Sensitivity: Quoted rate (${quoted_price:.2f}) is significantly above estimated market value (${predicted_adr:.2f}), which may induce cancellation."
+            f"📉 Price Sensitivity: Quoted rate (${quoted_price:.2f}) is significantly above estimated market value (${predicted_adr:.2f}), which may merit review; this estimate does not establish a cause of cancellation."
         )
 
     if lead_time > 90 and prob > 0.40:
@@ -337,9 +338,7 @@ def predict_single(booking: BookingInput):
             app_state["threshold"],
         )
         row = results.iloc[0]
-        stay_nights = (
-            booking.no_of_weekend_nights + booking.no_of_week_nights
-        ) or 1
+        stay_nights = booking.no_of_weekend_nights + booking.no_of_week_nights
 
         recs = generate_recommendations(
             prob=float(row["cancellation_probability"]),
@@ -377,7 +376,7 @@ async def predict_batch(file: UploadFile = File(...)):
             status_code=503, detail="Models are not initialized."
         )
 
-    contents = await file.read()
+    contents = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(contents) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=400, detail="File exceeds maximum allowed size (10 MB)."

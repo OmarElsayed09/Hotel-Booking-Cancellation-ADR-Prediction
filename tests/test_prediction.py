@@ -40,6 +40,11 @@ class NegativeRateRegressor:
         return np.full(len(bookings), -1.0)
 
 
+class MalformedClassifier:
+    def predict_proba(self, bookings):
+        return np.zeros((len(bookings), 1))
+
+
 class FakeClassifier:
     def predict_proba(self, bookings):
         self.columns_seen = set(bookings.columns)
@@ -156,6 +161,10 @@ class BookingValidationTests(unittest.TestCase):
                 NegativeRateRegressor(),
             )
 
+    def test_rejects_malformed_classifier_output(self):
+        with self.assertRaisesRegex(ValueError, "invalid probabilities"):
+            predict_batch_bookings(valid_bookings(), MalformedClassifier(), FakeRegressor())
+
     def test_accepts_rows_from_new_project_dataset(self):
         dataset = pd.read_csv("data/Hotel Reservations.csv", nrows=10)
         bookings = dataset[BATCH_REQUIRED_COLUMNS]
@@ -236,6 +245,10 @@ class BookingValidationTests(unittest.TestCase):
 
         self.assertIn("'=1+1", csv_text)
         self.assertIn("Online", csv_text)
+
+    def test_csv_export_escapes_formula_headers(self):
+        csv_text = to_safe_csv_bytes(pd.DataFrame({"=1+1": ["ok"]})).decode("utf-8-sig")
+        self.assertTrue(csv_text.startswith("'=1+1"))
 
 
 class TemporalEvaluationTests(unittest.TestCase):

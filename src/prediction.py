@@ -1,4 +1,5 @@
 from typing import Any
+import re
 
 import numpy as np
 import pandas as pd
@@ -49,10 +50,12 @@ def predict_batch_bookings(
     if (predicted_adr < 0).any():
         raise ValueError("Pricing model returned a negative room rate.")
 
-    cancellation_probability = np.asarray(
-        cls_model.predict_proba(validated[CLASSIFICATION_FEATURES])[:, 1],
-        dtype=float,
+    probabilities = np.asarray(
+        cls_model.predict_proba(validated[CLASSIFICATION_FEATURES]), dtype=float,
     )
+    if probabilities.shape != (len(validated), 2):
+        raise ValueError("Cancellation model returned invalid probabilities.")
+    cancellation_probability = probabilities[:, 1]
     if (
         cancellation_probability.shape != (len(validated),)
         or not np.isfinite(cancellation_probability).all()
@@ -93,4 +96,8 @@ def to_safe_csv_bytes(frame: pd.DataFrame) -> bytes:
         values = safe_frame[column].astype("string")
         unsafe_values = values.str.match(formula_prefix, na=False)
         safe_frame.loc[unsafe_values, column] = "'" + values.loc[unsafe_values]
+    safe_frame.columns = [
+        "'" + column if isinstance(column, str) and re.match(formula_prefix, column) else column
+        for column in safe_frame.columns
+    ]
     return safe_frame.to_csv(index=False).encode("utf-8-sig")

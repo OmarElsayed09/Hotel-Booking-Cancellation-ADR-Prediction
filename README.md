@@ -4,9 +4,17 @@ An interactive Machine Learning system and modern web application suite that est
 
 > **Important:** This is a historical-data prototype, not a validated revenue-management system. The three source datasets span 2015–2018 and represent different hotel populations and input schemas. Predictions are advisory; validate on recent, hotel-specific bookings before operational use.
 
+## Reviewer walkthrough
+
+1. Start the FastAPI dashboard with `python run_dashboard.py`.
+2. Run Single Booking with the default synthetic input to see cancellation probability and estimated daily rate. Open Model Governance for historical evaluation context.
+3. Run `python evaluate_temporal.py` for a lightweight time-based experiment. It compares each model with a simple baseline on identical diagnostic rows.
+
+**Engineering decision.** The dashboard uses separate predictors for cancellation and room rate. The rate model excludes the quoted price and its derived features because price is the regression target. The browser screenshot shows one successful inference with the bundled models.
+
 ## Features
 
-- **GrandVista AI Modern Dashboard**: Production-grade UI built with FastAPI, Tailwind CSS, Lucide Icons, and Chart.js with full English & Arabic (RTL) support.
+- **GrandVista AI Dashboard**: FastAPI, Tailwind CSS, Lucide Icons, and Chart.js interface with English and Arabic (RTL) support.
 - **Single Booking Intelligence**: Instant cancellation probability gauge, predicted ADR rate, projected stay value, and automated revenue-management strategy recommendations.
 - **Batch CSV Studio**: Drag-and-drop processing for up to 10,000 bookings with risk distribution filters and spreadsheet-safe exports.
 - **Executive Analytics**: Interactive charts showing market channel cancel rates, historical annual trends, lead-time risk curves, and room-type ADR benchmarks.
@@ -137,6 +145,8 @@ python train_pipeline.py
 
 ## Automated Tests
 
+The prediction and data-validation suite passed 21 tests in an audit environment using scikit-learn 1.3.2 and NumPy 1.24.3, including model-output validation and spreadsheet-safe CSV headers. Two additional offline API-function tests passed for same-day bookings and bounded upload reads. Those unit tests use model doubles. A separate local smoke run loaded both bundled model artifacts with the project’s installed scikit-learn 1.9.0 and tested one synthetic booking through the API and browser; it does not establish model accuracy.
+
 Run focused unit and API tests from the project root:
 
 ```powershell
@@ -145,6 +155,34 @@ python -m unittest discover -s tests -v
 python tests/test_api.py
 ```
 
-## Screenshot
+### Reproducible constant baselines
 
-![Hotel booking prediction dashboard](docs/screenshot.png)
+`python evaluate_baselines.py` reads `Hotel Reservations.csv` without changing it. On the available data, after excluding missing/nonfinite values, bookings without guests and negative prices, it used 6,514 rows from 2017 to choose the majority class and mean ADR, then scored 29,761 rows from 2018. Always predicting `Not_Canceled` gave accuracy 0.6329 and cancellation F1 0.0000. Predicting the 2017 mean ADR ($90.03) gave 2018 MAE $27.77. This is a simple single-source diagnostic baseline, not a new model evaluation or independent holdout; it uses a different training population from the reported model pipeline. The baseline test confirms that the constants come only from 2017. The constant-baseline run does not reproduce the reported model evaluation.
+
+The current offline checks include 25 Python tests, with model doubles for API prediction, plus `node tests/test_frontend_security.js` for escaping untrusted batch table values. Browser smoke testing checked the unavailable-model state separately; a later run loaded the actual models and predicted one synthetic booking. Browser CORS is limited to local app origins, but the API has no authentication. `HOTEL_MODELS_DIR` can point to a separate model directory for local testing. The frontend loads Tailwind, icons, fonts and charts from external CDNs, so its appearance and charts require those resources.
+
+## Interface screenshot
+
+The interface shows a synthetic booking scored by the bundled models. This single example does not establish accuracy.
+
+![Hotel interface showing a synthetic booking prediction](screenshots/local-model-prediction.jpg)
+
+Models are loaded using read-only joblib memory mapping. For an isolated artifact smoke check, run `python verify_model_artifact.py classifier` and `python verify_model_artifact.py regressor`; only deserialize files from trusted sources.
+
+
+### Lightweight chronological experiment
+
+Run `python evaluate_temporal.py` to fit two small gradient boosting models
+on 2017 data and score 2018 rows from Hotel Reservations. Cancellation F1
+was 0.6144 versus 0.0000 for the 2017 majority class on the same 29,761 rows.
+ADR MAE was $26.60 versus $27.66 for the 2017 mean price on the same
+18,837 completed bookings. The ADR improvement was modest. This diagnostic
+uses newly fitted models, and the bundled models are unchanged. The 2018
+data was previously inspected, so generalization needs a fresh test set.
+
+Use `python train_pipeline.py --evaluation-only` to run the full candidate
+evaluation without refitting production models or replacing existing files.
+The bundled production models were refitted on all available rows, including
+2018. A new assessment of those exact artifacts requires independent data.
+The new flag and existing prediction tests were checked, and the full
+candidate training run has not yet been reproduced with this flag.

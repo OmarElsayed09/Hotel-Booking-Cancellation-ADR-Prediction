@@ -10,8 +10,8 @@ class FrontendClaimsTests(unittest.TestCase):
         self.assertNotIn("25.5%", HTML)
         self.assertNotIn("$133.61", HTML)
         self.assertNotIn("$400.84", HTML)
-        self.assertIn("AWAITING PREDICTION", HTML)
-        self.assertIn("Run a model prediction to display recommendations.", HTML)
+        self.assertIn("Run a prediction to see results.", HTML)
+        self.assertIn("Prediction unavailable.", HTML)
 
 
 if __name__ == "__main__":

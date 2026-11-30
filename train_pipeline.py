@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import tempfile
@@ -426,8 +427,9 @@ def _regression_models() -> dict[str, object]:
     }
 
 
-def main() -> None:
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+def main(*, evaluation_only: bool = False) -> None:
+    if not evaluation_only:
+        MODEL_DIR.mkdir(parents=True, exist_ok=True)
     prepared, source_audit = load_merged_hotel_reservations(DATA_DIR)
     print(
         f"[1/4] Loaded and harmonized {len(DATASET_FILES)} source datasets: "
@@ -609,13 +611,14 @@ def main() -> None:
     print("\n[2/4] Cancellation model comparison:")
     print(classification_frame.to_string(index=False))
 
-    production_cls = Pipeline(
-        [
-            ("preprocessor", build_preprocessor(X_cls)),
-            ("model", cls_models[best_cls_name]),
-        ]
-    )
-    _fit_pipeline(production_cls, X_cls, y_cls, production_weights)
+    if not evaluation_only:
+        production_cls = Pipeline(
+            [
+                ("preprocessor", build_preprocessor(X_cls)),
+                ("model", cls_models[best_cls_name]),
+            ]
+        )
+        _fit_pipeline(production_cls, X_cls, y_cls, production_weights)
 
     regression_data = prepared.loc[prepared["is_canceled"] == 0]
     X_reg = regression_data[REGRESSION_FEATURES]
@@ -718,6 +721,28 @@ def main() -> None:
     )
     print("\n[3/4] ADR regression comparison:")
     print(regression_frame.to_string(index=False))
+
+    if evaluation_only:
+        classifier_result = classification_slice_metrics(
+            y_holdout, holdout_probabilities[best_cls_name], cls_validation_threshold[best_cls_name]
+        )
+        actual = y_reg.loc[reg_holdout_indices]
+        predicted = regression_holdout_predictions[best_reg_name]
+        print(json.dumps({
+            "diagnostic_year": int(holdout_year),
+            "classifier": best_cls_name,
+            "classification": classifier_result,
+            "regressor": best_reg_name,
+            "adr_mae": float(mean_absolute_error(actual, predicted)),
+            "adr_rows": len(actual),
+            "mean_price_baseline_mae": float(mean_absolute_error(
+                actual, np.full(len(actual), y_reg.loc[reg_training_indices].mean())
+            )),
+            "majority_baseline_f1": float(f1_score(
+                y_holdout, np.full(len(y_holdout), y_training.mode().iloc[0]), zero_division=0
+            )),
+        }, indent=2))
+        return
 
     production_reg = Pipeline(
         [
@@ -918,4 +943,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Train hotel models or evaluate without writing artifacts.")
+    parser.add_argument("--evaluation-only", action="store_true")
+    main(evaluation_only=parser.parse_args().evaluation_only)
