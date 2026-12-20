@@ -186,3 +186,15 @@ The bundled production models were refitted on all available rows, including
 2018. A new assessment of those exact artifacts requires independent data.
 The new flag and existing prediction tests were checked, and the full
 candidate training run has not yet been reproduced with this flag.
+
+## Review guide — Test whether booking history helps forecast later stays
+
+Run `python evaluate_temporal.py` with Hotel Reservations.csv in data/.
+
+The 2017 training split feeds two gradient boosting models. In 2018, cancellation F1 reached 0.614 versus 0 for the majority rule (29,761 bookings). Rate MAE was 26.60 versus 27.66 for the training mean (18,837 non-cancelled stays). These are diagnostic models, separate from the dashboard artifacts.
+
+**Next experiment** — Reserve an unseen period and report error by season.
+
+[Omar Elsayed](https://github.com/OmarElsayed09) · [Portfolio and contact](https://omar-elsayed-portfolio.vercel.app/#contact)
+
+Check the license terms for the code, datasets and models separately before redistribution.
