@@ -4,6 +4,17 @@ An interactive Machine Learning system and modern web application suite that est
 
 > **Important:** This is a historical-data prototype, not a validated revenue-management system. The three source datasets span 2015–2018 and represent different hotel populations and input schemas. Predictions are advisory; validate on recent, hotel-specific bookings before operational use.
 
+## Results at a glance
+
+| Historical diagnostic | Result |
+| --- | ---: |
+| Usable source rows | 160,482 |
+| Cancellation classification F1 | 0.8017 |
+| ADR regression MAE | $13.62 |
+| ADR regression R² | 0.7035 |
+
+These are recorded chronological evaluation metrics, not an independent evaluation of the currently bundled artifacts (which were later refitted on all available rows). See [dataset and evaluation](#dataset-and-evaluation) and the [separate temporal experiment](#lightweight-chronological-experiment) for limitations and baseline comparisons.
+
 ## Reviewer walkthrough
 
 1. Start the FastAPI dashboard with `python run_dashboard.py`.
@@ -25,7 +36,7 @@ An interactive Machine Learning system and modern web application suite that est
 
 ```text
 .
-├── api.py                            # Production FastAPI backend service
+├── api.py                            # FastAPI prototype backend service
 ├── run_dashboard.py                  # One-click dashboard server launcher
 ├── app.py                            # Streamlit prototype app
 ├── train_pipeline.py                 # Multi-source training and evaluation pipeline
